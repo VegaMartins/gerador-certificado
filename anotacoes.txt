@@ -1,0 +1,73 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": { // criamos apenas um projeto
+    "gerador-certificado": { // nome do projeto
+      "projectType": "application", // tipo de projeto
+      "schematics": {},
+      "root": "", // define um dirtetorio raiz, esse esta na raiz do worksspace
+      "sourceRoot": "src", // codigo fonte esta nesa pasta
+      "prefix": "app", // utilizado nas tags quando chamo um componente
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts", // arquivo de  entrada
+            "tsConfig": "tsconfig.app.json",
+            "assets": [// definir a lista de diretorios que vai ter na build
+              {
+                "glob": "**/*", // build: são os arquivos assets com imagens icones
+                "input": "public" // tudo que esta nessa pasta vai ser incuifo na build
+              }
+            ],
+            "styles": [
+              "src/styles.css" // caminho das estilizações
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial", // quando eu gero a build do projeto(arquivos de publicaçaõ)
+                  "maximumWarning": "500kB", // caso ultrapasse esse valor ele avisa que ultrapassou
+                  "maximumError": "1MB" // caso ultrapasse ele vai impedir a geração dos arquivos
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "gerador-certificado:build:production"
+            },
+            "development": {
+              "buildTarget": "gerador-certificado:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}
